@@ -1,0 +1,707 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Looper for YouTube — Loop & Save Sections</title>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        width: 380px;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+          sans-serif;
+        background: #f8f9fa;
+        color: #202124;
+        overflow: hidden;
+      }
+
+      .header {
+        background: linear-gradient(135deg, #1976d2, #1565c0);
+        color: white;
+        padding: 20px 16px 16px;
+        position: relative;
+        overflow: hidden;
+      }
+
+      .header::before {
+        content: "";
+        position: absolute;
+        top: -50%;
+        right: -50%;
+        width: 100%;
+        height: 100%;
+        background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><circle cx="50" cy="50" r="2" fill="white" opacity="0.1"/></svg>');
+        animation: float 6s ease-in-out infinite;
+      }
+
+      @keyframes float {
+        0%,
+        100% {
+          transform: translateY(0px) rotate(0deg);
+        }
+        50% {
+          transform: translateY(-10px) rotate(180deg);
+        }
+      }
+
+      .header h1 {
+        font-size: 18px;
+        font-weight: 700;
+        margin-bottom: 4px;
+        position: relative;
+        z-index: 1;
+      }
+
+      .header p {
+        font-size: 13px;
+        opacity: 0.9;
+        position: relative;
+        z-index: 1;
+      }
+
+      .version-badge {
+        position: absolute;
+        top: 8px;
+        right: 8px;
+        background: rgba(255, 255, 255, 0.2);
+        color: white;
+        padding: 2px 6px;
+        border-radius: 10px;
+        font-size: 10px;
+        font-weight: 600;
+        z-index: 2;
+      }
+
+      .content {
+        padding: 20px 16px 16px;
+      }
+
+      .video-info {
+        background: white;
+        border-radius: 12px;
+        padding: 16px;
+        margin-bottom: 16px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        border: 1px solid #e0e0e0;
+      }
+
+      .video-title {
+        font-size: 14px;
+        font-weight: 600;
+        color: #1a1a1a;
+        margin-bottom: 8px;
+        line-height: 1.3;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+      }
+
+      .video-duration {
+        font-size: 12px;
+        color: #666;
+        display: flex;
+        align-items: center;
+        gap: 4px;
+      }
+
+      .main-actions {
+        display: grid;
+        gap: 12px;
+        margin-bottom: 16px;
+      }
+
+      .primary-btn {
+        background: linear-gradient(135deg, #1976d2, #1565c0);
+        color: white;
+        border: none;
+        border-radius: 10px;
+        padding: 14px 20px;
+        font-size: 15px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        position: relative;
+        overflow: hidden;
+        box-shadow: 0 2px 8px rgba(25, 118, 210, 0.3);
+      }
+
+      .primary-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 16px rgba(25, 118, 210, 0.4);
+      }
+
+      .primary-btn:active {
+        transform: translateY(-1px);
+      }
+
+      .primary-btn::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: -100%;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(
+          90deg,
+          transparent,
+          rgba(255, 255, 255, 0.2),
+          transparent
+        );
+        transition: left 0.5s;
+      }
+
+      .primary-btn:hover::before {
+        left: 100%;
+      }
+
+      .quick-actions {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+        margin-bottom: 16px;
+      }
+
+      .quick-btn {
+        background: white;
+        border: 2px solid #e0e0e0;
+        border-radius: 8px;
+        padding: 10px 8px;
+        font-size: 12px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        text-align: center;
+        color: #444;
+      }
+
+      .quick-btn:hover {
+        border-color: #1976d2;
+        color: #1976d2;
+        transform: translateY(-1px);
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+      }
+
+      .quick-btn:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+        transform: none;
+      }
+
+      .status-card {
+        background: white;
+        border-radius: 10px;
+        padding: 14px;
+        margin-bottom: 16px;
+        box-shadow: 0 1px 4px rgba(0, 0, 0, 0.1);
+        font-size: 13px;
+        border-left: 4px solid #4caf50;
+      }
+
+      .status-indicator {
+        display: inline-block;
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        margin-right: 8px;
+        animation: pulse 2s infinite;
+      }
+
+      .status-indicator.ready {
+        background: #4caf50;
+      }
+
+      .status-indicator.active {
+        background: #ff9800;
+      }
+
+      .status-indicator.error {
+        background: #f44336;
+        animation: none;
+      }
+
+      @keyframes pulse {
+        0% {
+          opacity: 1;
+        }
+        50% {
+          opacity: 0.5;
+        }
+        100% {
+          opacity: 1;
+        }
+      }
+
+      .tips-section {
+        background: white;
+        border-radius: 10px;
+        padding: 14px;
+        margin-bottom: 16px;
+        box-shadow: 0 1px 4px rgba(0, 0, 0, 0.1);
+      }
+
+      .tips-header {
+        display: flex;
+        align-items: center;
+        margin-bottom: 10px;
+        font-weight: 600;
+        font-size: 13px;
+        color: #1976d2;
+      }
+
+      .tip-item {
+        display: flex;
+        align-items: center;
+        padding: 6px 0;
+        font-size: 12px;
+        color: #555;
+      }
+
+      .tip-icon {
+        margin-right: 8px;
+        font-size: 14px;
+      }
+
+      .hotkey-tag {
+        background: linear-gradient(135deg, #f0f0f0, #e0e0e0);
+        padding: 2px 6px;
+        border-radius: 4px;
+        font-family: "SF Mono", Monaco, monospace;
+        font-size: 10px;
+        font-weight: 600;
+        margin-left: auto;
+        color: #333;
+        border: 1px solid #d0d0d0;
+      }
+
+      .footer {
+        padding: 12px 16px;
+        background: #f8f9fa;
+        text-align: center;
+        font-size: 10px;
+        color: #888;
+        border-top: 1px solid #e0e0e0;
+      }
+
+      .collapsible {
+        max-height: 0;
+        overflow: hidden;
+        transition: max-height 0.3s ease;
+      }
+
+      .collapsible.expanded {
+        max-height: 200px;
+      }
+
+      .toggle-tips {
+        background: none;
+        border: none;
+        color: #1976d2;
+        font-size: 11px;
+        cursor: pointer;
+        text-decoration: underline;
+        margin-top: 8px;
+      }
+
+      .not-youtube {
+        text-align: center;
+        padding: 40px 20px;
+        color: #666;
+      }
+
+      .not-youtube-icon {
+        font-size: 48px;
+        margin-bottom: 16px;
+        opacity: 0.5;
+      }
+
+      /* Saved Songs Styles */
+      .saved-songs-section {
+        background: white;
+        border-radius: 12px;
+        margin-bottom: 16px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        border: 1px solid #e0e0e0;
+        overflow: hidden;
+      }
+
+      /* Settings Styles */
+      .settings-section {
+        background: white;
+        border-radius: 12px;
+        margin-bottom: 16px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        border: 1px solid #e0e0e0;
+        overflow: hidden;
+      }
+
+      .toggle-settings {
+        background: none;
+        border: none;
+        color: #1976d2;
+        font-size: 12px;
+        font-weight: 500;
+        cursor: pointer;
+        padding: 4px 8px;
+        border-radius: 6px;
+        transition: background-color 0.2s;
+      }
+
+      .toggle-settings:hover {
+        background-color: #e3f2fd;
+      }
+
+      .settings-content {
+        padding: 16px;
+        border-top: 1px solid #f0f0f0;
+      }
+
+      .setting-item {
+        margin-bottom: 12px;
+      }
+
+      .setting-item:last-child {
+        margin-bottom: 0;
+      }
+
+      .setting-label {
+        display: flex;
+        align-items: center;
+        cursor: pointer;
+        font-size: 13px;
+        color: #333;
+      }
+
+      .setting-label input[type="checkbox"] {
+        margin-right: 8px;
+        width: 16px;
+        height: 16px;
+        accent-color: #1976d2;
+      }
+
+      .setting-text {
+        flex: 1;
+      }
+
+      .section-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 16px;
+        border-bottom: 1px solid #f0f0f0;
+        background: linear-gradient(135deg, #f8f9fa, #e9ecef);
+      }
+
+      .section-header h3 {
+        margin: 0;
+        font-size: 14px;
+        font-weight: 600;
+        color: #1976d2;
+      }
+
+      .songs-count {
+        font-size: 11px;
+        background: #e3f2fd;
+        color: #1976d2;
+        padding: 4px 8px;
+        border-radius: 12px;
+        font-weight: 600;
+      }
+
+      .saved-songs-list {
+        max-height: 200px;
+        overflow-y: auto;
+      }
+
+      .song-item {
+        display: flex;
+        align-items: center;
+        padding: 12px 16px;
+        border-bottom: 1px solid #f0f0f0;
+        transition: background-color 0.2s ease;
+        cursor: pointer;
+      }
+
+      .song-item:hover {
+        background-color: #f8f9fa;
+      }
+
+      .song-item:last-child {
+        border-bottom: none;
+      }
+
+      .song-info {
+        flex: 1;
+        min-width: 0;
+      }
+
+      .song-title {
+        font-size: 13px;
+        font-weight: 600;
+        color: #1a1a1a;
+        margin-bottom: 4px;
+        display: -webkit-box;
+        -webkit-line-clamp: 1;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+      }
+
+      .song-meta {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 11px;
+        color: #666;
+      }
+
+      .sections-count {
+        background: #f0f0f0;
+        padding: 2px 6px;
+        border-radius: 8px;
+        font-weight: 500;
+      }
+
+      .song-actions {
+        display: flex;
+        gap: 4px;
+        margin-left: 8px;
+      }
+
+      .song-btn {
+        background: none;
+        border: 1px solid #e0e0e0;
+        border-radius: 6px;
+        padding: 6px 8px;
+        font-size: 10px;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        font-weight: 500;
+      }
+
+      .song-btn:hover {
+        background: #f0f0f0;
+        border-color: #ccc;
+      }
+
+      .song-btn.delete {
+        color: #d32f2f;
+        border-color: #ffcdd2;
+      }
+
+      .song-btn.delete:hover {
+        background: #ffebee;
+        border-color: #d32f2f;
+      }
+
+      .show-more-btn {
+        width: 100%;
+        background: none;
+        border: none;
+        padding: 12px;
+        font-size: 12px;
+        color: #1976d2;
+        cursor: pointer;
+        font-weight: 600;
+        transition: background-color 0.2s ease;
+      }
+
+      .show-more-btn:hover {
+        background-color: #f0f8ff;
+      }
+
+      .empty-songs {
+        text-align: center;
+        padding: 24px 16px;
+        color: #999;
+        font-size: 13px;
+      }
+
+      .empty-songs-icon {
+        font-size: 32px;
+        margin-bottom: 8px;
+        opacity: 0.5;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="app">
+      <div class="header">
+        <div class="version-badge">v</div>
+        <h1>
+          <img
+            src="icons/icon128.png"
+            alt="Looper for YouTube"
+            style="
+              width: 20px;
+              height: 20px;
+              vertical-align: middle;
+              margin-right: 8px;
+            "
+          />Looper for YouTube
+        </h1>
+        <p>Loop & Save your favorite video sections</p>
+      </div>
+
+      <div id="youtube-content" class="content">
+        <div class="video-info" id="video-info" style="display: none">
+          <div class="video-title" id="video-title">Loading video...</div>
+          <div class="video-duration" id="video-duration">
+            ⏱️ <span>--:--</span>
+          </div>
+          <div id="suggestions" style="margin-top: 8px"></div>
+        </div>
+
+        <div class="main-actions">
+          <button class="primary-btn" id="show-widget-btn">
+            🎯 Start Looping
+          </button>
+        </div>
+
+        <!-- Saved Songs Section -->
+        <div
+          class="saved-songs-section"
+          id="saved-songs-section"
+          style="display: none"
+        >
+          <div class="section-header">
+            <h3>🎵 Saved Songs</h3>
+            <div class="songs-count" id="songs-count">0/3</div>
+          </div>
+          <div class="saved-songs-list" id="saved-songs-list">
+            <!-- Songs will be populated here -->
+          </div>
+          <button
+            class="show-more-btn"
+            id="show-more-songs"
+            style="display: none"
+          >
+            Show More Songs
+          </button>
+        </div>
+
+        <div class="quick-actions" id="quick-actions" style="display: none">
+          <button class="quick-btn" id="quick-set-a">📍 Set A</button>
+          <button class="quick-btn" id="quick-set-b">🎯 Set B</button>
+          <button class="quick-btn" id="quick-loop">🔄 Loop</button>
+          <button class="quick-btn" id="quick-clear">🗑️ Clear</button>
+        </div>
+
+        <div class="status-card" id="status">
+          <span class="status-indicator ready"></span>
+          <strong>Ready to loop!</strong> Click above to get started
+        </div>
+
+        <!-- Settings Section -->
+        <!-- <div class="settings-section" id="settings-section">
+        <div class="section-header">
+          <h3>⚙️ Settings</h3>
+          <button class="toggle-settings" id="toggle-settings">Show</button>
+        </div>
+        <div class="settings-content" id="settings-content" style="display: none;">
+          <div class="setting-item">
+            <label class="setting-label">
+              <input type="checkbox" id="show-section-notifications" checked>
+              <span class="setting-text">Show section notifications</span>
+            </label>
+          </div>
+          <div class="setting-item">
+            <label class="setting-label">
+              <input type="checkbox" id="show-auto-load-notifications">
+              <span class="setting-text">Show auto-load notifications</span>
+            </label>
+          </div>
+          <div class="setting-item">
+            <label class="setting-label">
+              <input type="checkbox" id="auto-load-saved-sections">
+              <span class="setting-text">Auto-load saved sections when returning to videos</span>
+            </label>
+          </div>
+          <div class="setting-item">
+            <label class="setting-label">
+              <input type="checkbox" id="show-hotkeys" checked>
+              <span class="setting-text">Show hotkey hints</span>
+            </label>
+          </div>
+        </div>
+      </div> -->
+
+        <div
+          class="settings-section"
+          id="settings-section"
+          style="display: block"
+        >
+          <div class="section-header">
+            <h3>⚙️ Settings</h3>
+            <button class="toggle-settings" id="toggle-settings">Hide</button>
+          </div>
+          <div class="settings-content" id="settings-content" style="display: block;">
+            <div class="setting-item">
+              <label class="setting-label">
+                <input type="checkbox" id="notifications-enabled">
+                <span class="setting-text">Enable notifications</span>
+              </label>
+            </div>
+            <div class="setting-item" id="notification-types-container" style="display:none; margin-top: 8px;">
+              <div style="font-size:12px; color:#555; margin-bottom:6px;">Choose which notifications to receive:</div>
+              <div id="notification-types" style="display:grid; grid-template-columns: 1fr 1fr; gap:6px;"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="tips-section">
+          <div class="tips-header">💡 How to Use Looper for YouTube</div>
+          <div class="tip-item">
+            <span class="tip-icon">📍</span>
+            <span>Set point A at your loop start</span>
+            <span class="hotkey-tag">Alt + A</span>
+          </div>
+          <div class="tip-item">
+            <span class="tip-icon">🎯</span>
+            <span>Set point B at your loop end</span>
+            <span class="hotkey-tag">Alt + B</span>
+          </div>
+          <div class="collapsible" id="more-tips">
+            <div class="tip-item">
+              <span class="tip-icon">🔄</span>
+              <span>Toggle looping on/off</span>
+              <span class="hotkey-tag">Alt + L</span>
+            </div>
+            <div class="tip-item">
+              <span class="tip-icon">🗑️</span>
+              <span>Clear all points</span>
+              <span class="hotkey-tag">Alt + C</span>
+            </div>
+            <div class="tip-item">
+              <span class="tip-icon">💾</span>
+              <span>Save your favorite sections</span>
+            </div>
+            <div class="tip-item">
+              <span class="tip-icon">🎵</span>
+              <span>Perfect for music practice</span>
+            </div>
+          </div>
+          <button class="toggle-tips" id="toggle-tips">Show more tips</button>
+        </div>
+      </div>
+
+      <div id="not-youtube-content" class="not-youtube" style="display: none">
+        <div class="not-youtube-icon">📺</div>
+        <div style="font-weight: 600; margin-bottom: 8px">
+          Open YouTube First
+        </div>
+        <div style="font-size: 13px; color: #999">
+          Navigate to any YouTube video to start using Looper for YouTube
+        </div>
+      </div>
+
+      <div class="footer">Looper for YouTube v • Loop & Save Sections</div>
+    </div>
+
+    <script src="src/popup-new.js"></script>
+  </body>
+</html>

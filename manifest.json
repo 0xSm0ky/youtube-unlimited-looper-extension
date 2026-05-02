@@ -1,0 +1,88 @@
+{
+  "manifest_version": 3,
+  "name": "YouTube Unlimited Looper",
+  "version": "2.0.0",
+  "description": "Loop any segment of YouTube videos with unlimited A-B points and save unlimited sections. Perfect for musicians and learners.",
+  
+  "permissions": [
+    "storage",
+    "scripting",
+    "activeTab"
+  ],
+  
+  "host_permissions": [
+    "https://www.youtube.com/*",
+    "https://music.youtube.com/*"
+  ],
+  
+  "background": {
+    "service_worker": "src/background-new.js",
+    "type": "module"
+  },
+  
+  "content_scripts": [{
+    "matches": [
+      "https://www.youtube.com/*",
+      "https://music.youtube.com/*"
+    ],
+    "js": ["src/content-new.js"],
+    "css": ["styles.css"],
+    "run_at": "document_end"
+  }],
+  
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "YouTube Unlimited Looper - Create unlimited clips and sections"
+  },
+  
+  "icons": {
+    "16": "icons/icon16.png",
+    "19": "icons/icon19.png",
+    "32": "icons/icon32.png",
+    "38": "icons/icon38.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  
+  "commands": {
+    "set-point-a": {
+      "description": "Set point A at current time",
+      "suggested_key": {
+        "default": "Alt+A"
+      }
+    },
+    "set-point-b": {
+      "description": "Set point B at current time",
+      "suggested_key": {
+        "default": "Alt+B"
+      }
+    },
+    "toggle-loop": {
+      "description": "Toggle A-B loop",
+      "suggested_key": {
+        "default": "Alt+L"
+      }
+    },
+    "clear-points": {
+      "description": "Clear A-B points",
+      "suggested_key": {
+        "default": "Alt+C"
+      }
+    }
+  },
+  
+  "web_accessible_resources": [{
+    "resources": [
+      "src/constants/config.js",
+      "src/utils/helpers.js",
+      "src/managers/*.js",
+      "src/ui/*.js",
+      "src/core/*.js",
+      "icons/*"
+    ],
+    "matches": [
+      "https://www.youtube.com/*",
+      "https://music.youtube.com/*"
+    ]
+  }]
+}
